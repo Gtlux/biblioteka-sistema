@@ -15,7 +15,7 @@ extend-exclude = ["tools"]
 select = ["E", "W", "F", "B", "C90", "PL", "SIM", "N", "DTZ", "BLE", "I"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["PLR2004"]
+"tests/*" = ["PLR2004", "E501", "PLR0913", "PLR0917"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10
