@@ -1,7 +1,8 @@
 """Paleidžia visus kokybės analizės įrankius ir išsaugo rezultatus aplanke rezultatai/.
 
 Naudojimas (iš projekto šakninio aplanko, su aktyvuota virtualia aplinka):
-    python tools/run_analysis.py
+    python tools/run_analysis.py                    # -> rezultatai/
+    python tools/run_analysis.py rezultatai/pries   # -> nurodytas aplankas
 """
 
 import os
@@ -20,19 +21,21 @@ COMMANDS = [
     ("bandit.txt", [PY, "-m", "bandit", "-r", "biblioteka"]),
     ("oo_metrics.txt", [PY, os.path.join("tools", "oo_metrics.py"), "biblioteka"]),
     ("pytest.txt", [PY, "-m", "pytest", "-q"]),
+    ("coverage_run.txt", [PY, "-m", "coverage", "run", "--branch", "-m", "pytest", "-q"]),
+    ("coverage.txt", [PY, "-m", "coverage", "report", "-m"]),
 ]
 
 
-def main():
-    os.makedirs("rezultatai", exist_ok=True)
+def main(out_dir="rezultatai"):
+    os.makedirs(out_dir, exist_ok=True)
     for filename, cmd in COMMANDS:
         print(">>", " ".join(os.path.basename(c) if c == PY else c for c in cmd))
         result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=False)
-        path = os.path.join("rezultatai", filename)
+        path = os.path.join(out_dir, filename)
         with open(path, "w", encoding="utf-8") as f:
             f.write(result.stdout + result.stderr)
         print(f"   išsaugota {path} (išėjimo kodas {result.returncode})")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else "rezultatai")
