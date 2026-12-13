@@ -35,6 +35,10 @@ class Item:
     def is_available(self):
         return self.available > 0
 
+    def matches(self, text):
+        """Ar leidinys atitinka paieškos frazę (frazė jau mažosiomis raidėmis)."""
+        return text in self.title.lower()
+
     def to_dict(self):
         return {
             "type": self.item_type(),
@@ -66,6 +70,9 @@ class Book(Item):
     def fine_rate(self):
         return 0.20
 
+    def matches(self, text):
+        return super().matches(text) or text in self.author.lower() or text == self.isbn
+
     def to_dict(self):
         data = super().to_dict()
         data["author"] = self.author
@@ -91,6 +98,9 @@ class Magazine(Item):
 
     def can_renew(self):
         return False
+
+    def matches(self, text):
+        return super().matches(text) or text in str(self.issue).lower()
 
     def to_dict(self):
         data = super().to_dict()

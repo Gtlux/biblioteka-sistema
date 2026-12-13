@@ -3,8 +3,10 @@
 import random
 from datetime import date, timedelta
 
+from biblioteka import reports
 from biblioteka.models import DVD, Book, Item, Loan, Magazine, Member
 from biblioteka.policies import MAX_UNPAID_FINES, MEMBER_TYPES, policy_for
+from biblioteka.search import SearchCriteria
 
 
 class Library:
@@ -234,107 +236,26 @@ class Library:
 
     # ------------------------------------------------------------------ paieška
 
-    def search_items(self, query="", item_type=None, only_available=False,
-                     year_from=None, year_to=None, sort_by="title", exclude=[]):
-        """Ieško leidinių pagal pavadinimą, autorių ir kitus filtrus."""
-        results = []
-        q = query.lower().strip()
-        for item in self.items:
-            if item.item_id in exclude:
-                continue
-            if item_type and item.item_type() != item_type:
-                continue
-            if only_available and not item.is_available():
-                continue
-            if year_from and item.year < year_from:
-                continue
-            if year_to and item.year > year_to:
-                continue
-            if q:
-                found = False
-                if q in item.title.lower():
-                    found = True
-                elif isinstance(item, Book):
-                    if q in item.author.lower() or q == item.isbn:
-                        found = True
-                elif isinstance(item, Magazine):
-                    if q in str(item.issue).lower():
-                        found = True
-                if not found:
-                    continue
-            results.append(item)
-        if sort_by == "title":
-            results.sort(key=lambda x: x.title)
-        elif sort_by == "year":
-            results.sort(key=lambda x: x.year, reverse=True)
-        elif sort_by == "available":
-            results.sort(key=lambda x: x.available, reverse=True)
-        return results
+    def search_items(self, query="", **filters):
+        """Ieško leidinių pagal frazę ir filtrus (žr. SearchCriteria)."""
+        exclude = tuple(filters.pop("exclude", None) or ())
+        criteria = SearchCriteria(query, exclude=exclude, **filters)
+        return criteria.sort([item for item in self.items if criteria.accepts(item)])
 
     # ------------------------------------------------------------------ ataskaitos
 
     def overdue_report(self, today=None):
-        if today is None:
-            today = date.today()
-        lines = []
-        lines.append("=" * 60)
-        lines.append("VĖLUOJANČIŲ LEIDINIŲ ATASKAITA " + today.isoformat())
-        lines.append("=" * 60)
-        total = 0.0
-        for loan in self.loans:
-            if not loan.is_returned() and loan.days_overdue(today) > 0:
-                member = self.find_member(loan.member_id)
-                item = self.find_item(loan.item_id)
-                fine = self.calculate_fine(loan, today)
-                total += fine
-                lines.append(loan.loan_id + ": " + item.title + " | " + member.name + " | vėluoja "
-                             + str(loan.days_overdue(today)) + " d. | bauda " + str(fine) + " EUR")
-        lines.append("-" * 60)
-        lines.append("Iš viso numatomų baudų: " + str(round(total, 2)) + " EUR")
-        return "\n".join(lines)
+        """Visų vėluojančių išdavimų ataskaita."""
+        return reports.overdue_report(self, today or date.today())
 
     def member_report(self, member_id, today=None):
-        if today is None:
-            today = date.today()
-        member = self.find_member(member_id)
-        if member is None:
-            return "Skaitytojas nerastas"
-        lines = []
-        lines.append("=" * 60)
-        lines.append("SKAITYTOJO ATASKAITA: " + member.name + " " + today.isoformat())
-        lines.append("=" * 60)
-        total = 0.0
-        for loan in self.loans:
-            if loan.member_id == member_id and not loan.is_returned():
-                item = self.find_item(loan.item_id)
-                fine = self.calculate_fine(loan, today)
-                total += fine
-                lines.append(loan.loan_id + ": " + item.title + " | grąžinti iki " + loan.due_date.isoformat()
-                             + " | vėluoja " + str(loan.days_overdue(today)) + " d. | bauda " + str(fine) + " EUR")
-        lines.append("-" * 60)
-        lines.append("Sukauptos baudos: " + str(member.fines) + " EUR")
-        lines.append("Numatomos baudos: " + str(round(total, 2)) + " EUR")
-        return "\n".join(lines)
+        """Vieno skaitytojo aktyvių išdavimų ataskaita."""
+        return reports.member_report(self, member_id, today or date.today())
 
     def statistics(self):
-        stats = {"items": len(self.items), "members": len(self.members), "active_loans": 0,
-                 "books": 0, "magazines": 0, "dvds": 0, "other": 0, "total_fines": 0.0}
-        for item in self.items:
-            if item.item_type() == "book":
-                stats["books"] += 1
-            elif item.item_type() == "magazine":
-                stats["magazines"] += 1
-            elif item.item_type() == "dvd":
-                stats["dvds"] += 1
-            else:
-                stats["other"] += 1
-        for loan in self.loans:
-            if not loan.is_returned():
-                stats["active_loans"] += 1
-        for m in self.members:
-            stats["total_fines"] += m.fines
-        stats["total_fines"] = round(stats["total_fines"], 2)
-        return stats
+        """Bendra bibliotekos statistika."""
+        return reports.statistics(self)
+
 
 
 def create_demo_library(library):

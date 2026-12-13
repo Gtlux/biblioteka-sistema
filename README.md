@@ -29,6 +29,9 @@ Atskiros komandos: `radon cc biblioteka -s -a`, `radon mi biblioteka -s`, `compl
 main.py                  paleidimo taškas
 biblioteka/models.py     Item, Book, Magazine, DVD, Member, Loan
 biblioteka/library.py    Library: pagrindinė logika
+biblioteka/policies.py   skaitytojų tipų taisyklės (limitai, terminai, baudos)
+biblioteka/reports.py    ataskaitos (ReportFormatter) ir statistika
+biblioteka/search.py     paieškos kriterijai (SearchCriteria)
 biblioteka/storage.py    JsonStorage: JSON saugojimas
 biblioteka/cli.py        konsolinis meniu
 tests/                   testai (pytest)
