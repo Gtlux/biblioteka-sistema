@@ -3,7 +3,7 @@
 from datetime import date
 
 from biblioteka.library import Library, create_demo_library
-from biblioteka.storage import JsonStorage
+from biblioteka.storage import JsonStorage, StorageError
 
 MENU = """
 ========== BIBLIOTEKOS VALDYMO SISTEMA ==========
@@ -189,7 +189,12 @@ ACTIONS = {
 
 def run(data_file="data/library.json"):
     """Paleidžia meniu ciklą, kol vartotojas pasirenka 0."""
-    library = Library(JsonStorage(data_file))
+    try:
+        library = Library(JsonStorage(data_file))
+    except StorageError as e:
+        print("Klaida:", e)
+        print("Programa sustabdyta, kad nebūtų perrašyti esami duomenys.")
+        return
     if not library.items:
         print("Duomenų failas tuščias, įkeliami pavyzdiniai duomenys")
         create_demo_library(library)

@@ -6,6 +6,10 @@ import os
 from biblioteka.models import Loan, Member, item_from_dict
 
 
+class StorageError(Exception):
+    """Duomenų failo nepavyko nuskaityti (pvz. jis sugadintas)."""
+
+
 class JsonStorage:
     """Įrašo ir nuskaito bibliotekos duomenis iš JSON failo."""
 
@@ -13,15 +17,17 @@ class JsonStorage:
         self.path = path
 
     def load(self):
-        """Grąžina (leidiniai, skaitytojai, išdavimai); jei failo nėra - tušti sąrašai."""
+        """Grąžina (leidiniai, skaitytojai, išdavimai); jei failo nėra - tušti sąrašai.
+
+        Sugadintas failas nėra perrašomas: iškeliama StorageError.
+        """
         if not os.path.exists(self.path):
             return [], [], []
         try:
             with open(self.path, encoding="utf-8") as f:
                 raw = json.load(f)
-        except (OSError, json.JSONDecodeError):
-            print("Klaida skaitant duomenų failą, pradedama tuščia biblioteka")
-            return [], [], []
+        except (OSError, json.JSONDecodeError) as e:
+            raise StorageError(f"Nepavyko nuskaityti duomenų failo {self.path}: {e}") from e
         items = [item_from_dict(d) for d in raw.get("items", [])]
         members = [Member(**d) for d in raw.get("members", [])]
         loans = [Loan.from_dict(d) for d in raw.get("loans", [])]

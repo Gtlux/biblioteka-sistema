@@ -29,6 +29,15 @@ def test_empty_file_loads_demo(monkeypatch, capsys, tmp_path):
     assert out.rstrip().endswith("Viso gero!")
 
 
+def test_corrupted_file_is_not_overwritten(monkeypatch, capsys, tmp_path):
+    path = tmp_path / "blogas.json"
+    path.write_text("{bad json", encoding="utf-8")
+    out = run_with(monkeypatch, capsys, str(path), [])
+    assert "Nepavyko nuskaityti duomenų failo" in out
+    assert "Programa sustabdyta" in out
+    assert path.read_text(encoding="utf-8") == "{bad json"
+
+
 def test_checkout_return_renew_pay(monkeypatch, capsys, data_file):
     path, m = data_file
     out = run_with(monkeypatch, capsys, path, [

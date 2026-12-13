@@ -7,7 +7,7 @@ import pytest
 
 from biblioteka.library import Library
 from biblioteka.models import Book, Item, Loan, item_from_dict
-from biblioteka.storage import JsonStorage
+from biblioteka.storage import JsonStorage, StorageError
 from tests.conftest import START
 
 
@@ -148,11 +148,12 @@ def test_storage_missing_file(tmp_path):
     assert JsonStorage(str(tmp_path / "nera.json")).load() == ([], [], [])
 
 
-def test_storage_corrupted_file(tmp_path, capsys):
+def test_storage_corrupted_file_raises(tmp_path):
+    # Pakeista 5 etape: anksčiau sugadintas failas tyliai virsdavo tuščia biblioteka.
     path = tmp_path / "blogas.json"
     path.write_text("{bad json", encoding="utf-8")
-    assert JsonStorage(str(path)).load() == ([], [], [])
-    assert "Klaida skaitant duomenų failą" in capsys.readouterr().out
+    with pytest.raises(StorageError):
+        JsonStorage(str(path)).load()
 
 
 def test_storage_saves_lithuanian_letters(tmp_path, library):
