@@ -1,0 +1,20 @@
+Klasė        Failas                 NOM  WMC  DIT  NOC  CBO  RFC  LCOM4
+-----------------------------------------------------------------------
+Library      biblioteka\library.py  18   130  1    0    5    43   1    
+Item         biblioteka\models.py   6    6    1    3    3    6    2    
+Book         biblioteka\models.py   4    4    2    0    2    5    3    
+Magazine     biblioteka\models.py   4    4    2    0    2    5    3    
+DVD          biblioteka\models.py   4    4    2    0    2    5    3    
+Member       biblioteka\models.py   3    3    1    0    2    3    1    
+Loan         biblioteka\models.py   5    10   1    0    2    10   2    
+JsonStorage  biblioteka\storage.py  3    11   1    0    3    13   1    
+
+Priklausomybės (klasė -> naudojamos projekto klasės/funkcijos):
+  Book -> Item
+  DVD -> Item
+  Item -> -
+  JsonStorage -> Loan, Member, item_from_dict
+  Library -> Book, DVD, Loan, Magazine, Member
+  Loan -> -
+  Magazine -> Item
+  Member -> -

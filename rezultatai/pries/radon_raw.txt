@@ -1,0 +1,84 @@
+biblioteka\cli.py
+    LOC: 155
+    LLOC: 126
+    SLOC: 139
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 15
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+biblioteka\library.py
+    LOC: 361
+    LLOC: 327
+    SLOC: 320
+    Comments: 5
+    Single comments: 12
+    Multi: 0
+    Blank: 29
+    - Comment Stats
+        (C % L): 1%
+        (C % S): 2%
+        (C + M % L): 1%
+biblioteka\models.py
+    LOC: 184
+    LLOC: 117
+    SLOC: 135
+    Comments: 1
+    Single comments: 8
+    Multi: 0
+    Blank: 41
+    - Comment Stats
+        (C % L): 1%
+        (C % S): 1%
+        (C + M % L): 1%
+biblioteka\storage.py
+    LOC: 37
+    LLOC: 27
+    SLOC: 28
+    Comments: 0
+    Single comments: 2
+    Multi: 0
+    Blank: 7
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+biblioteka\__init__.py
+    LOC: 1
+    LLOC: 1
+    SLOC: 0
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 0
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+main.py
+    LOC: 14
+    LLOC: 8
+    SLOC: 7
+    Comments: 0
+    Single comments: 0
+    Multi: 3
+    Blank: 4
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 21%
+** Total **
+    LOC: 752
+    LLOC: 606
+    SLOC: 629
+    Comments: 6
+    Single comments: 24
+    Multi: 3
+    Blank: 96
+    - Comment Stats
+        (C % L): 1%
+        (C % S): 1%
+        (C + M % L): 1%
