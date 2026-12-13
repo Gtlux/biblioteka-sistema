@@ -1,0 +1,35 @@
+************* Module biblioteka.library
+biblioteka\library.py:24:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\library.py:30:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\library.py:38:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\library.py:46:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\library.py:54:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\library.py:62:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\library.py:76:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\library.py:82:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\library.py:200:4: R0911: Too many return statements (7/6) (too-many-return-statements)
+************* Module biblioteka.models
+biblioteka\models.py:53:0: C0301: Line too long (101/100) (line-too-long)
+biblioteka\models.py:158:0: C0301: Line too long (112/100) (line-too-long)
+biblioteka\models.py:164:0: C0301: Line too long (103/100) (line-too-long)
+biblioteka\models.py:213:0: C0301: Line too long (111/100) (line-too-long)
+biblioteka\models.py:16:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\models.py:35:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\models.py:42:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\models.py:59:4: R0913: Too many arguments (6/5) (too-many-arguments)
+biblioteka\models.py:59:4: R0917: Too many positional arguments (6/5) (too-many-positional-arguments)
+biblioteka\models.py:139:4: R0913: Too many arguments (6/5) (too-many-arguments)
+biblioteka\models.py:139:4: R0917: Too many positional arguments (6/5) (too-many-positional-arguments)
+biblioteka\models.py:147:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\models.py:164:4: R0913: Too many arguments (7/5) (too-many-arguments)
+biblioteka\models.py:164:4: R0917: Too many positional arguments (7/5) (too-many-positional-arguments)
+biblioteka\models.py:173:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\models.py:176:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\models.py:185:4: C0116: Missing function or method docstring (missing-function-docstring)
+biblioteka\models.py:197:4: C0116: Missing function or method docstring (missing-function-docstring)
+************* Module biblioteka.policies
+biblioteka\policies.py:15:0: R0902: Too many instance attributes (9/7) (too-many-instance-attributes)
+
+------------------------------------------------------------------
+Your code has been rated at 9.51/10 (previous run: 8.80/10, +0.71)
+

@@ -1,0 +1,20 @@
+biblioteka\cli.py:47:16: DTZ011 `datetime.date.today()` used
+biblioteka\cli.py:52:16: DTZ011 `datetime.date.today()` used
+biblioteka\library.py:99:26: DTZ011 `datetime.date.today()` used
+biblioteka\library.py:171:26: DTZ011 `datetime.date.today()` used
+biblioteka\library.py:190:26: DTZ011 `datetime.date.today()` used
+biblioteka\library.py:200:9: PLR0911 Too many return statements (7 > 6)
+biblioteka\library.py:249:54: DTZ011 `datetime.date.today()` used
+biblioteka\library.py:253:64: DTZ011 `datetime.date.today()` used
+biblioteka\models.py:53:101: E501 Line too long (101 > 100)
+biblioteka\models.py:59:9: PLR0913 Too many arguments in function definition (6 > 5)
+biblioteka\models.py:59:9: PLR0917 Too many positional arguments (6 > 5)
+biblioteka\models.py:139:9: PLR0913 Too many arguments in function definition (6 > 5)
+biblioteka\models.py:139:9: PLR0917 Too many positional arguments (6 > 5)
+biblioteka\models.py:158:101: E501 Line too long (112 > 100)
+biblioteka\models.py:164:9: PLR0913 Too many arguments in function definition (7 > 5)
+biblioteka\models.py:164:9: PLR0917 Too many positional arguments (7 > 5)
+biblioteka\models.py:164:101: E501 Line too long (103 > 100)
+biblioteka\models.py:178:21: DTZ011 `datetime.date.today()` used
+biblioteka\models.py:213:101: E501 Line too long (111 > 100)
+Found 19 errors.

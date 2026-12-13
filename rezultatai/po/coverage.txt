@@ -1,0 +1,12 @@
+Name                     Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------------
+biblioteka\__init__.py       0      0      0      0   100%
+biblioteka\cli.py          123      0     32      1    99%   134->133
+biblioteka\library.py      209      1     74      1    99%   69
+biblioteka\models.py       125      0     10      0   100%
+biblioteka\policies.py      26      0      4      0   100%
+biblioteka\reports.py       40      0     10      0   100%
+biblioteka\search.py        23      0      2      0   100%
+biblioteka\storage.py       23      0      2      0   100%
+--------------------------------------------------------------------
+TOTAL                      569      1    134      2    99%

@@ -1,0 +1,6 @@
+8	DTZ011 	call-date-today
+4	E501   	line-too-long
+3	PLR0913	too-many-arguments
+3	PLR0917	too-many-positional-arguments
+1	PLR0911	too-many-return-statements
+Found 19 errors.

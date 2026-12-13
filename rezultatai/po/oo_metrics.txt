@@ -1,0 +1,28 @@
+Klasė            Failas                  NOM  WMC  DIT  NOC  CBO  RFC  LCOM4
+----------------------------------------------------------------------------
+Library          biblioteka\library.py   26   86   1    0    7    58   4    
+Item             biblioteka\models.py    10   10   1    3    3    11   5    
+Book             biblioteka\models.py    6    8    2    0    2    8    4    
+Magazine         biblioteka\models.py    7    8    2    0    2    10   5    
+DVD              biblioteka\models.py    6    6    2    0    2    7    5    
+Member           biblioteka\models.py    3    3    1    0    2    3    1    
+Loan             biblioteka\models.py    5    10   1    0    2    10   2    
+MemberPolicy     biblioteka\policies.py  2    5    1    0    0    3    2    
+ReportFormatter  biblioteka\reports.py   3    3    1    0    0    6    1    
+SearchCriteria   biblioteka\search.py    4    15   1    0    1    10   2    
+StorageError     biblioteka\storage.py   0    0    1    0    1    0    0    
+JsonStorage      biblioteka\storage.py   3    11   1    0    4    12   1    
+
+Priklausomybės (klasė -> naudojamos projekto klasės/funkcijos):
+  Book -> Item
+  DVD -> Item
+  Item -> -
+  JsonStorage -> Loan, Member, StorageError, item_from_dict
+  Library -> Book, DVD, Loan, Magazine, Member, SearchCriteria, policy_for
+  Loan -> -
+  Magazine -> Item
+  Member -> -
+  MemberPolicy -> -
+  ReportFormatter -> -
+  SearchCriteria -> -
+  StorageError -> -
