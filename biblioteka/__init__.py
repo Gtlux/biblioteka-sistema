@@ -1,0 +1,1 @@
+"""Bibliotekos valdymo sistema."""
