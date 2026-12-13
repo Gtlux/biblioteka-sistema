@@ -1,7 +1,6 @@
 """Bibliotekos sistemos duomenų modeliai: leidiniai, skaitytojai ir išdavimai."""
 
-from datetime import date, datetime, timedelta
-import os
+from datetime import date
 
 
 class Item:
@@ -18,7 +17,20 @@ class Item:
         return "item"
 
     def loan_days(self):
+        """Standartinis išdavimo terminas dienomis."""
         return 14
+
+    def fine_rate(self):
+        """Bauda už vieną vėlavimo dieną (EUR)."""
+        return 0.15
+
+    def max_fine(self):
+        """Didžiausia galima bauda už vieną išdavimą (EUR)."""
+        return 15.0
+
+    def can_renew(self):
+        """Ar leidinio išdavimą galima pratęsti."""
+        return True
 
     def is_available(self):
         return self.available > 0
@@ -51,6 +63,9 @@ class Book(Item):
     def loan_days(self):
         return 21
 
+    def fine_rate(self):
+        return 0.20
+
     def to_dict(self):
         data = super().to_dict()
         data["author"] = self.author
@@ -71,6 +86,12 @@ class Magazine(Item):
     def loan_days(self):
         return 7
 
+    def fine_rate(self):
+        return 0.10
+
+    def can_renew(self):
+        return False
+
     def to_dict(self):
         data = super().to_dict()
         data["issue"] = self.issue
@@ -89,6 +110,12 @@ class DVD(Item):
 
     def loan_days(self):
         return 5
+
+    def fine_rate(self):
+        return 1.00
+
+    def max_fine(self):
+        return 30.0
 
     def to_dict(self):
         data = super().to_dict()
@@ -134,10 +161,10 @@ class Loan:
         self.renewals = renewals
 
     def is_returned(self):
-        return self.return_date != None
+        return self.return_date is not None
 
     def days_overdue(self, today=None):
-        if today == None:
+        if today is None:
             today = date.today()
         end = self.return_date if self.return_date else today
         delta = (end - self.due_date).days

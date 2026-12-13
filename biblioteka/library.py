@@ -4,6 +4,7 @@ import random
 from datetime import date, timedelta
 
 from biblioteka.models import DVD, Book, Item, Loan, Magazine, Member
+from biblioteka.policies import MAX_UNPAID_FINES, MEMBER_TYPES, policy_for
 
 
 class Library:
@@ -57,7 +58,7 @@ class Library:
     # ------------------------------------------------------------------ skaitytojai
 
     def register_member(self, name, email, member_type="regular"):
-        if member_type not in ("regular", "student", "senior", "staff"):
+        if member_type not in MEMBER_TYPES:
             raise ValueError("Neteisingas skaitytojo tipas: " + member_type)
         if "@" not in email:
             raise ValueError("Neteisingas el. pašto adresas")
@@ -85,96 +86,88 @@ class Library:
 
     # ------------------------------------------------------------------ išdavimas
 
+    def _find_loan(self, loan_id):
+        for loan in self.loans:
+            if loan.loan_id == loan_id:
+                return loan
+        return None
+
     def checkout_item(self, member_id, item_id, today=None):
         """Išduoda leidinį skaitytojui. Grąžina (sėkmė, pranešimas)."""
-        if today is None:
-            today = date.today()
+        today = today or date.today()
         member = self.find_member(member_id)
         item = self.find_item(item_id)
+        error = self._checkout_error(member, item, today)
+        if error:
+            return False, error
+        loan = self._create_loan(member, item, today)
+        return True, f"Išduota iki {loan.due_date.isoformat()} (išdavimo nr. {loan.loan_id})"
+
+    def _checkout_error(self, member, item, today):
+        """Grąžina priežastį, kodėl leidinio išduoti negalima, arba None."""
         if member is None:
-            return False, "Skaitytojas nerastas"
+            return "Skaitytojas nerastas"
         if item is None:
-            return False, "Leidinys nerastas"
+            return "Leidinys nerastas"
+        return self._member_error(member, item.item_id, today) or self._item_error(member, item)
+
+    def _member_error(self, member, item_id, today):
+        """Tikrina skaitytojo būklę: aktyvumą, skolas, limitą ir esamus išdavimus."""
         if not member.active:
-            return False, "Skaitytojo paskyra neaktyvi"
-        if member.fines > 10:
-            return False, "Skaitytojas turi nesumokėtų baudų virš 10 EUR"
-        active = self.active_loans_of(member_id)
-        if member.member_type == "student":
-            limit = 5
-        elif member.member_type == "senior":
-            limit = 4
-        elif member.member_type == "staff":
-            limit = 10
-        else:
-            limit = 3
+            return "Skaitytojo paskyra neaktyvi"
+        if member.fines > MAX_UNPAID_FINES:
+            return f"Skaitytojas turi nesumokėtų baudų virš {MAX_UNPAID_FINES} EUR"
+        active = self.active_loans_of(member.member_id)
+        limit = policy_for(member.member_type).loan_limit
         if len(active) >= limit:
-            return False, "Pasiektas išduodamų leidinių limitas (" + str(limit) + ")"
+            return f"Pasiektas išduodamų leidinių limitas ({limit})"
         for loan in active:
             if loan.days_overdue(today) > 0:
-                return False, "Skaitytojas turi vėluojančių leidinių"
+                return "Skaitytojas turi vėluojančių leidinių"
             if loan.item_id == item_id:
-                return False, "Šis leidinys jau išduotas šiam skaitytojui"
+                return "Šis leidinys jau išduotas šiam skaitytojui"
+        return None
+
+    @staticmethod
+    def _item_error(member, item):
+        """Tikrina, ar leidinys laisvas ir ar jį galima išduoti šiam skaitytojui."""
         if not item.is_available():
-            return False, "Leidinio laisvų egzempliorių nėra"
-        if item.item_type() == "dvd" and member.member_type == "student":
-            return False, "Studentams DVD neišduodami"
-        days = item.loan_days()
-        if member.member_type == "staff":
-            days = days * 2
-        elif member.member_type == "senior":
-            days = days + 7
+            return "Leidinio laisvų egzempliorių nėra"
+        if item.item_type() == "dvd" and not policy_for(member.member_type).can_borrow_dvd:
+            return "Studentams DVD neišduodami"
+        return None
+
+    @staticmethod
+    def _due_date(member, item, today):
+        """Grąžinimo data pagal leidinio terminą ir skaitytojo taisykles."""
+        days = policy_for(member.member_type).loan_days(item.loan_days())
+        return today + timedelta(days=days)
+
+    def _create_loan(self, member, item, today):
+        """Sukuria išdavimą, sumažina laisvų egzempliorių skaičių ir išsaugo."""
         loan_id = "L" + str(len(self.loans) + 1)
-        loan = Loan(loan_id, item_id, member_id, today, today + timedelta(days=days))
+        loan = Loan(loan_id, item.item_id, member.member_id, today,
+                    self._due_date(member, item, today))
         self.loans.append(loan)
         item.available -= 1
-        self.log.append("Išduota " + item_id + " skaitytojui " + member_id)
+        self.log.append("Išduota " + item.item_id + " skaitytojui " + member.member_id)
         self.save()
-        return True, "Išduota iki " + loan.due_date.isoformat() + " (išdavimo nr. " + loan_id + ")"
+        return loan
 
     def calculate_fine(self, loan, today=None):
         """Apskaičiuoja baudą už vėluojantį leidinį."""
-        member = self.find_member(loan.member_id)
-        item = self.find_item(loan.item_id)
         days = loan.days_overdue(today)
         if days == 0:
             return 0.0
-        if item.item_type() == "book":
-            rate = 0.20
-        elif item.item_type() == "magazine":
-            rate = 0.10
-        elif item.item_type() == "dvd":
-            rate = 1.00
-        else:
-            rate = 0.15
-        fine = days * rate
-        if member.member_type == "student":
-            fine = fine * 0.5
-        elif member.member_type == "senior":
-            if days <= 3:
-                fine = 0.0
-            else:
-                fine = (days - 3) * rate * 0.5
-        elif member.member_type == "staff":
-            fine = 0.0
-        if days > 30:
-            if member.member_type != "staff":
-                fine = fine + 5.0
-        if item.item_type() == "dvd":
-            if fine > 30:
-                fine = 30.0
-        else:
-            if fine > 15:
-                fine = 15.0
-        return round(fine, 2)
+        member = self.find_member(loan.member_id)
+        item = self.find_item(loan.item_id)
+        fine = policy_for(member.member_type).fine(days, item.fine_rate())
+        return round(min(fine, item.max_fine()), 2)
 
     def return_item(self, loan_id, today=None):
-        if today is None:
-            today = date.today()
-        loan = None
-        for l in self.loans:
-            if l.loan_id == loan_id:
-                loan = l
+        """Grąžina leidinį ir priskaičiuoja baudą, jei vėluota."""
+        today = today or date.today()
+        loan = self._find_loan(loan_id)
         if loan is None:
             return False, "Išdavimas nerastas"
         if loan.is_returned():
@@ -183,8 +176,7 @@ class Library:
         fine = self.calculate_fine(loan, today)
         member = self.find_member(loan.member_id)
         member.fines = round(member.fines + fine, 2)
-        item = self.find_item(loan.item_id)
-        item.available += 1
+        self.find_item(loan.item_id).available += 1
         self.log.append("Grąžinta " + loan.item_id)
         self.save()
         if fine > 0:
@@ -193,49 +185,49 @@ class Library:
 
     def renew_loan(self, loan_id, today=None):
         """Pratęsia išdavimo terminą."""
-        if today is None:
-            today = date.today()
-        loan = None
-        for l in self.loans:
-            if l.loan_id == loan_id:
-                loan = l
-        if loan is None:
-            return False, "Išdavimas nerastas"
-        if loan.is_returned():
-            return False, "Grąžinto leidinio pratęsti negalima"
-        member = self.find_member(loan.member_id)
-        item = self.find_item(loan.item_id)
-        if member.member_type == "staff":
-            max_renewals = 5
-        elif member.member_type == "student" or member.member_type == "senior":
-            max_renewals = 2
-        else:
-            max_renewals = 1
-        if loan.renewals >= max_renewals:
-            return False, "Pasiektas pratęsimų limitas"
-        if loan.days_overdue(today) > 0:
-            if member.member_type != "staff":
-                return False, "Vėluojančio leidinio pratęsti negalima"
-        if item.item_type() == "magazine":
-            return False, "Žurnalų pratęsti negalima"
-        if item.available == 0:
-            for other in self.loans:
-                if other.item_id == item.item_id and not other.is_returned():
-                    if other.member_id != member.member_id and other.days_overdue(today) > 0:
-                        return False, "Leidinio laukia kiti skaitytojai"
-        loan.due_date = loan.due_date + timedelta(days=item.loan_days())
+        today = today or date.today()
+        loan = self._find_loan(loan_id)
+        error = self._renew_error(loan, today)
+        if error:
+            return False, error
+        loan.due_date = loan.due_date + timedelta(days=self.find_item(loan.item_id).loan_days())
         loan.renewals += 1
         self.save()
         return True, "Pratęsta iki " + loan.due_date.isoformat()
 
+    def _renew_error(self, loan, today):
+        """Grąžina priežastį, kodėl išdavimo pratęsti negalima, arba None."""
+        if loan is None:
+            return "Išdavimas nerastas"
+        if loan.is_returned():
+            return "Grąžinto leidinio pratęsti negalima"
+        member = self.find_member(loan.member_id)
+        item = self.find_item(loan.item_id)
+        policy = policy_for(member.member_type)
+        if loan.renewals >= policy.max_renewals:
+            return "Pasiektas pratęsimų limitas"
+        if loan.days_overdue(today) > 0 and not policy.renew_when_overdue:
+            return "Vėluojančio leidinio pratęsti negalima"
+        if not item.can_renew():
+            return "Žurnalų pratęsti negalima"
+        if item.available == 0 and self._others_waiting(item, member, today):
+            return "Leidinio laukia kiti skaitytojai"
+        return None
+
+    def _others_waiting(self, item, member, today):
+        """Ar kitas skaitytojas vėluoja grąžinti tą patį leidinį (t. y. jo laukiama)."""
+        return any(other.item_id == item.item_id and not other.is_returned()
+                   and other.member_id != member.member_id and other.days_overdue(today) > 0
+                   for other in self.loans)
+
     def pay_fine(self, member_id, amount):
+        """Sumažina skaitytojo skolą nurodyta suma (ne daugiau nei skola)."""
         member = self.find_member(member_id)
         if member is None:
             return False, "Skaitytojas nerastas"
         if amount <= 0:
             return False, "Suma turi būti teigiama"
-        if amount > member.fines:
-            amount = member.fines
+        amount = min(amount, member.fines)
         member.fines = round(member.fines - amount, 2)
         self.save()
         return True, "Sumokėta " + str(amount) + " EUR, liko " + str(member.fines) + " EUR"
